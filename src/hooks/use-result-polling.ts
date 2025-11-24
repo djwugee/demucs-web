@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { ResultType } from "~/db/schema";
 
-export function useResult(initialData: ResultType): ResultType {
+export function useResultPolling(initialData: ResultType): ResultType {
   const [result, setResult] = useState<ResultType>(initialData);
 
   useEffect(() => {

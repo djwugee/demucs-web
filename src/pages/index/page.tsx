@@ -1,12 +1,23 @@
+import { useEffect, useState } from "react";
+
 import type { ResultType } from "~/db/schema";
 import Form from "./components/form";
 import ResultItem from "./components/result-item";
 
-interface IndexProps {
-  results: ResultType[];
-}
+export default function Index() {
+  const [results, setResults] = useState<ResultType[]>([]);
 
-export default function Index({ results }: IndexProps) {
+  useEffect(() => {
+    const fetchResults = async () => {
+      const data: ResultType[] = await fetch("/api/results").then((res) =>
+        res.json(),
+      );
+      setResults(data);
+    };
+
+    fetchResults();
+  }, []);
+
   return (
     <main className="flex w-full flex-col items-center space-y-8 px-6 py-12 lg:pt-20">
       {/* TODO: change this */}

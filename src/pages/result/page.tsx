@@ -1,13 +1,15 @@
+import { useEffect, useState } from "react";
 import { CircleAlertIcon, Trash2Icon } from "lucide-react";
+import { useParams } from "react-router-dom";
 
 import type { ResultType } from "~/db/schema";
 import DeleteItem from "~/components/delete-item";
 import { Spinner } from "~/components/ui/spinner";
-import { useResult } from "~/hooks/use-result";
+import { useResultPolling } from "~/hooks/use-result-polling";
 import Player from "./components/player";
 
-export default function Result(initialData: ResultType) {
-  const result = useResult(initialData);
+function ResultData({ initialData }: { initialData: ResultType }) {
+  const result = useResultPolling(initialData);
 
   if (result.status === "processing") {
     return (
@@ -53,4 +55,37 @@ export default function Result(initialData: ResultType) {
       </DeleteItem>
     </main>
   );
+}
+
+export default function Result() {
+  const { id } = useParams<{ id: string }>();
+  const [result, setResult] = useState<ResultType | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+
+    const fetchData = async () => {
+      const data: ResultType = await fetch(`/api/result/${id}`).then((res) =>
+        res.json(),
+      );
+      setResult(data);
+    };
+
+    fetchData();
+  }, [id]);
+
+  if (!result) {
+    return (
+      <main className="flex w-full flex-col items-center px-4 py-12 text-center">
+        <div className="flex max-w-lg flex-col items-center space-y-3">
+          <div className="flex items-center space-x-2">
+            <Spinner size={16} />
+            <h1 className="font-medium">Loading your track</h1>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return <ResultData initialData={result} />;
 }

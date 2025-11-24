@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { Elysia, t } from "elysia";
 
 import { db } from "~/db/client";
@@ -8,6 +8,20 @@ import { jwt } from "~/lib/jwt";
 
 export const api = new Elysia({ prefix: "/api" })
   .use(jwt)
+  .get("/results", async ({ cookie, jwt }) => {
+    const jwtData = await jwt.verify(cookie.auth.value);
+    if (!jwtData) {
+      return [];
+    }
+
+    const results = await db
+      .select()
+      .from(Result)
+      .where(inArray(Result.id, jwtData.results))
+      .orderBy(desc(Result.expiresAt));
+
+    return results;
+  })
   .guard({
     params: t.Object({
       id: t.String(),
