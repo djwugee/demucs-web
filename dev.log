@@ -1,6 +1,0 @@
-$ bun run --watch src/main.ts & bun run build:client --watch
-$ vite build --watch
-demucs-web running at http://localhost:3000/
-vite v6.0.11 building for production...
-
-watching for file changes...
